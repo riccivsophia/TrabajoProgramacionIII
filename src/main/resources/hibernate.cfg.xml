@@ -1,0 +1,23 @@
+<!DOCTYPE hibernate-configuration SYSTEM
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+        <property name="hibernate.connection.driver_class">org.sqlite.JDBC</property>
+        <property name="hibernate.connection.url">jdbc:sqlite:casino.db</property>
+        <property name="hibernate.dialect">org.hibernate.community.dialect.SQLiteDialect</property>
+
+        <!-- Crea/actualiza las tablas automaticamente -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.current_session_context_class">thread</property>
+        <property name="enable_lazy_load_no_trans">true</property>
+
+        <mapping class="sistemamaquinascasino.Juego"/>
+        <mapping class="sistemamaquinascasino.Clasico"/>
+        <mapping class="sistemamaquinascasino.SlotJackpotProgresivo"/>
+        <mapping class="sistemamaquinascasino.Jackpot"/>
+        <mapping class="sistemamaquinascasino.Premio"/>
+        <mapping class="sistemamaquinascasino.Jugador"/>
+    </session-factory>
+</hibernate-configuration>
