@@ -4,52 +4,29 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Transient;
 
-/**
- * Tragamoneda con jackpot progresivo. Hereda de Juego y ademas realiza la
- * interfaz AportaJackpot, porque a diferencia de un juego Clasico SI aporta
- * al pozo compartido y puede ganarlo.
- *
- * Reglas de jugar():
- *   - Siempre aporta un porcentaje de la apuesta al pozo (gane o no).
- *   - Con probabilidad probJackpot, la jugada gana el JACKPOT: el pozo se
- *     entrega completo y se reinicia a la semilla.
- *   - Si no toca el jackpot, hay premio comun si los tres rodillos coinciden.
- *
- * El pozo compartido (JackpotVivo) se inyecta en memoria y es @Transient:
- * NO se persiste como parte de la entidad. Las tres tragamonedas referencian
- * la MISMA instancia para que el jackpot sea realmente compartido.
- */
 @Entity
 @DiscriminatorValue("SLOT")
 public class SlotJackpotProgresivo extends Juego implements AportaJackpot {
 
-    /** Probabilidad (0..1) de que una jugada gane el jackpot. */
+    // Probabilidad (0..1) de que una jugada gane el jackpot.
     private double probJackpot;
 
-    /** Porcentaje de cada apuesta que se deriva al pozo (ej. 0.05 = 5%). */
+    // Porcentaje de cada apuesta que se deriva al pozo (ej. 0.05 = 5%).
     private double porcentajeAporte;
 
     /** Pozo compartido en memoria. No es columna de la BD. */
     @Transient
     private JackpotVivo jackpot;
 
-    /** Constructor vacio requerido por Hibernate. */
     public SlotJackpotProgresivo() {
     }
 
-    /** Constructor con los datos del juego mas los parametros del slot. */
-    public SlotJackpotProgresivo(String nombre, String proveedor, String casino,
-                                 double apuestaMin, double apuestaMax,
-                                 double probJackpot, double porcentajeAporte) {
+    public SlotJackpotProgresivo(String nombre, String proveedor, String casino, double apuestaMin, double apuestaMax, double probJackpot, double porcentajeAporte) {
         super(nombre, proveedor, casino, apuestaMin, apuestaMax);
         this.probJackpot = probJackpot;
         this.porcentajeAporte = porcentajeAporte;
     }
 
-    /**
-     * Aporta al pozo, luego sortea el jackpot segun probJackpot. Si toca,
-     * entrega el pozo completo; si no, evalua un premio comun por rodillos.
-     */
     @Override
     public ResultadoJugada jugar(double apuesta) throws ApuestaInvalidaException {
         validarApuesta(apuesta);

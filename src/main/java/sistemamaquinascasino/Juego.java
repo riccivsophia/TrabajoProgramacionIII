@@ -1,6 +1,9 @@
 package sistemamaquinascasino;
 
 import jakarta.persistence.*;
+import org.hibernate.Hibernate;
+
+import java.lang.reflect.Constructor;
 import java.util.Random;
 
 /**
@@ -30,21 +33,20 @@ public abstract class Juego implements Jugable {
     private double apuestaMax;
     private boolean activo = true;
 
-    /** Simbolo que se muestra en el rodillo cuando una jugada gana. */
     public static final String SIMBOLO_JACKPOT = "J";
 
-    /** Simbolos posibles de cada rodillo, compartidos por todos los juegos. */
+
     protected static final String[] SIMBOLOS = {"7", "*", "$", "B", "K", "A", SIMBOLO_JACKPOT};
 
-    /** Generador de azar disponible para la logica de jugar de cada subclase. */
+
     @Transient
     protected final Random random = new Random();
 
-    /** Constructor vacio requerido por Hibernate para reconstruir la entidad. */
+
     protected Juego() {
     }
 
-    /** Constructor con los atributos comunes a todos los juegos. */
+
     protected Juego(String nombre, String proveedor, String casino,
                     double apuestaMin, double apuestaMax) {
         this.nombre = nombre;
@@ -54,15 +56,15 @@ public abstract class Juego implements Jugable {
         this.apuestaMax = apuestaMax;
     }
 
-    /**
-     * Logica de la jugada. Cada subclase la implementa a su manera:
-     * Clasico paga premios comunes sin tocar el pozo; SlotJackpotProgresivo
-     * ademas aporta al pozo y puede entregar el jackpot.
-     */
+    /*
+      Logica de la jugada. Cada subclase la implementa a su manera:
+      Clasico paga premios comunes sin tocar el pozo; SlotJackpotProgresivo
+      ademas aporta al pozo y puede entregar el jackpot.
+      */
     @Override
     public abstract ResultadoJugada jugar(double apuesta) throws ApuestaInvalidaException;
 
-    /** Valida que la apuesta este dentro de los limites del juego. */
+    // Valida que la apuesta este dentro de los limites del juego.
     protected void validarApuesta(double apuesta) throws ApuestaInvalidaException {
         if (apuesta < apuestaMin || apuesta > apuestaMax) {
             throw new ApuestaInvalidaException(
@@ -70,31 +72,62 @@ public abstract class Juego implements Jugable {
         }
     }
 
-    /** Gira un rodillo y devuelve un simbolo al azar. */
+    // Gira un rodillo y devuelve un simbolo al azar.
     protected String girarRodillo() {
+
         return SIMBOLOS[random.nextInt(SIMBOLOS.length)];
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
 
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
+    }
+    public void setId(int id) {
+        this.id = id;
 
-    public String getProveedor() { return proveedor; }
-    public void setProveedor(String proveedor) { this.proveedor = proveedor; }
+    }
 
-    public String getCasino() { return casino; }
-    public void setCasino(String casino) { this.casino = casino; }
+    public String getNombre() {
+        return nombre;
+    }
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
 
-    public double getApuestaMin() { return apuestaMin; }
-    public void setApuestaMin(double apuestaMin) { this.apuestaMin = apuestaMin; }
+    public String getProveedor() {
+        return proveedor;
+    }
+    public void setProveedor(String proveedor) {
+        this.proveedor = proveedor;
+    }
 
-    public double getApuestaMax() { return apuestaMax; }
-    public void setApuestaMax(double apuestaMax) { this.apuestaMax = apuestaMax; }
+    public String getCasino() {
+        return casino;
+    }
+    public void setCasino(String casino) {
+        this.casino = casino;
+    }
 
-    public boolean isActivo() { return activo; }
-    public void setActivo(boolean activo) { this.activo = activo; }
+    public double getApuestaMin() {
+        return apuestaMin;
+    }
+    public void setApuestaMin(double apuestaMin) {
+        this.apuestaMin = apuestaMin;
+    }
+
+    public double getApuestaMax() {
+        return apuestaMax;
+    }
+    public void setApuestaMax(double apuestaMax) {
+        this.apuestaMax = apuestaMax;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
 
     @Override
     public String toString() {

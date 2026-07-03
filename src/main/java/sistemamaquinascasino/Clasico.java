@@ -4,17 +4,18 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 /**
- * Juego clasico SIN jackpot progresivo. Hereda de Juego e implementa jugar()
- * con su propia logica: gira tres rodillos y, si los tres coinciden, paga la
- * apuesta multiplicada por tres. NO aporta al pozo ni puede ganarlo, por eso
- * NO implementa la interfaz AportaJackpot.
- *
- * Funciona igual que un slot a la hora de jugar (misma firma, mismo tipo de
- * retorno) pero con un comportamiento distinto: esa es la demostracion del
- * polimorfismo frente a SlotJackpotProgresivo.
+ Juego clasico SIN jackpot progresivo. Hereda de Juego e implementa jugar()
+ con su propia logica: gira tres rodillos y, si los tres coinciden, paga la
+ apuesta multiplicada por tres. NO aporta al pozo ni puede ganarlo, por eso
+ NO implementa la interfaz AportaJackpot.
+
+ Funciona igual que un slot a la hora de jugar (misma firma, mismo tipo de
+ retorno) pero con un comportamiento distinto: esa es la demostracion del
+
+ polimorfismo frente a SlotJackpotProgresivo.
  */
 @Entity
-@DiscriminatorValue("CLASICO")
+@DiscriminatorValue("CLASICO") // definir el valor específico
 public class Clasico extends Juego {
 
 
