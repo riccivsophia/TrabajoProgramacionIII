@@ -2,19 +2,15 @@ package sistemamaquinascasino.services;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import sistemamaquinascasino.HibernateUtil;
 import sistemamaquinascasino.Jugador;
 
 import java.util.List;
 
-/**
- * Servicio de persistencia de los jugadores.
- * Estilo de la catedra: create / findById / getAll / update sobre getCurrentSession().
- */
+
 public class JugadorService extends AbstractService {
 
     public Jugador create(String nombre, double saldoInicial) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -31,7 +27,7 @@ public class JugadorService extends AbstractService {
     }
 
     public Jugador create(Jugador jugador) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -45,19 +41,37 @@ public class JugadorService extends AbstractService {
     }
 
     public Jugador findById(int id) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        return session.find(Jugador.class, id);
+        Session session = getSession();
+        Transaction transaction = null;
+        try {
+            transaction = session.beginTransaction();
+            Jugador jugador = session.find(Jugador.class, id);
+            transaction.commit();
+            return jugador;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
     public List<Jugador> getAll() {
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        String hql = "FROM Jugador";
-        return session.createQuery(hql, Jugador.class).getResultList();
+        Session session = getSession();
+        Transaction transaction = null;
+        try {
+            transaction = session.beginTransaction();
+            List<Jugador> jugadores = session.createQuery("FROM Jugador", Jugador.class)
+                                             .getResultList();
+            transaction.commit();
+            return jugadores;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
-    /** Fija el saldo del jugador en un valor absoluto. */
+    // Fija el saldo del jugador en un valor absoluto.
     public void actualizarSaldo(int id, double nuevoSaldo) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -70,8 +84,6 @@ public class JugadorService extends AbstractService {
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
             throw e;
-        } finally {
-            session.close();
         }
     }
 }

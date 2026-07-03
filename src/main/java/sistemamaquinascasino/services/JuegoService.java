@@ -2,21 +2,15 @@ package sistemamaquinascasino.services;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import sistemamaquinascasino.HibernateUtil;
 import sistemamaquinascasino.Juego;
 
 import java.util.List;
 
-/**
- * Servicio de persistencia de los juegos del casino.
- * Sigue el estilo de la catedra: create / findById / getAll / delete / update
- * sobre getCurrentSession(), mas operaciones propias del dominio
- * (getActivos y bajaLogica para el ABM con baja logica).
- */
+
 public class JuegoService extends AbstractService {
 
     public <T extends Juego> T create(T juego) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -30,24 +24,52 @@ public class JuegoService extends AbstractService {
     }
 
     public Juego findById(int id) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        return session.find(Juego.class, id);
+        Session session = getSession();
+        Transaction transaction = null;
+        try {
+            transaction = session.beginTransaction();
+            Juego juego = session.find(Juego.class, id);
+            transaction.commit();
+            return juego;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
     public List<Juego> getAll() {
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        String hql = "FROM Juego";
-        return session.createQuery(hql, Juego.class).getResultList();
+        Session session = getSession();
+        Transaction transaction = null;
+        try {
+            transaction = session.beginTransaction();
+            List<Juego> juegos = session.createQuery("FROM Juego", Juego.class)
+                                        .getResultList();
+            transaction.commit();
+            return juegos;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
     public List<Juego> getActivos() {
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        String hql = "FROM Juego WHERE activo = true";
-        return session.createQuery(hql, Juego.class).getResultList();
+        Session session = getSession();
+        Transaction transaction = null;
+        try {
+            transaction = session.beginTransaction();
+            List<Juego> juegos = session.createQuery(
+                    "FROM Juego WHERE activo = true", Juego.class)
+                    .getResultList();
+            transaction.commit();
+            return juegos;
+        } catch (Exception e) {
+            if (transaction != null) transaction.rollback();
+            throw e;
+        }
     }
 
     public void delete(int id) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -60,9 +82,9 @@ public class JuegoService extends AbstractService {
         }
     }
 
-    /** Baja logica: marca el juego como inactivo sin borrarlo, para preservar el historial. */
+    //
     public void bajaLogica(int id) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -79,7 +101,7 @@ public class JuegoService extends AbstractService {
     }
 
     public void update(int id, String nombre, Double apuestaMin, Double apuestaMax) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -94,8 +116,6 @@ public class JuegoService extends AbstractService {
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
             throw e;
-        } finally {
-            session.close();
         }
     }
 }

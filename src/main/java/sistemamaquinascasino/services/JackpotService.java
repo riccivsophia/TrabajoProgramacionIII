@@ -2,27 +2,17 @@ package sistemamaquinascasino.services;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import sistemamaquinascasino.HibernateUtil;
 import sistemamaquinascasino.Jackpot;
 import sistemamaquinascasino.Juego;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Servicio de persistencia del pozo (Jackpot). Mantiene el valor del pozo en
- * la base para que sobreviva al reinicio de la aplicacion.
- *
- * Sigue el estilo de la catedra (getCurrentSession + beginTransaction).
- */
 public class JackpotService extends AbstractService {
 
-    /**
-     * Si ya existe un pozo en la BD lo devuelve (con su valor guardado);
-     * si no existe, lo crea con el valor semilla.
-     */
+
     public Jackpot crearSiNoExiste(double valorSemilla) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -45,14 +35,12 @@ public class JackpotService extends AbstractService {
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
             throw e;
-        } finally {
-            session.close();
         }
     }
 
-    /** Guarda el valor actual del pozo. Se llama tras cada jugada. */
+    // Guarda el valor actual del pozo. Se llama tras cada jugada.
     public void guardarValor(int id, double valorActual) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -66,9 +54,9 @@ public class JackpotService extends AbstractService {
         }
     }
 
-    /** Registra el pago del jackpot, guarda quien lo gano y lo reinicia a la semilla. */
+    // Registra el pago del jackpot, guarda quien lo gano y lo reinicia a la semilla.
     public void premiarYReiniciar(int id, Juego juegoGanador) {
-        Session session = HibernateUtil.getSessionFactory().openSession();
+        Session session = getSession();
         Transaction transaction = null;
         try {
             transaction = session.beginTransaction();
@@ -84,8 +72,6 @@ public class JackpotService extends AbstractService {
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
             throw e;
-        } finally {
-            session.close();
         }
     }
 }
